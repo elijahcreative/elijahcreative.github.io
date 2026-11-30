@@ -1,43 +1,43 @@
 {
   "Standings": [
     {
-      "After": "After USA"
+      "After": "After Qatar"
     },
     {
       "Place": "1",
       "Name": "Antonelli",
       "Team": "Mercedes",
-      "Points": "402"
+      "Points": "427"
     },
     {
       "Place": "2",
       "Name": "Verstappen",
       "Team": "Red Bull",
-      "Points": "304"
+      "Points": "316"
     },
     {
       "Place": "3",
-      "Name": "Hamilton",
-      "Team": "Ferrari",
-      "Points": "267"
+      "Name": "Russell",
+      "Team": "Mercedes",
+      "Points": "282"
     },
     {
       "Place": "4",
-      "Name": "Russell",
-      "Team": "Mercedes",
-      "Points": "264"
+      "Name": "Hamilton",
+      "Team": "Ferrari",
+      "Points": "275"
     },
     {
       "Place": "5",
       "Name": "Norris",
       "Team": "McLaren",
-      "Points": "264"
+      "Points": "274"
     },
     {
       "Place": "6",
       "Name": "Leclerc",
       "Team": "Ferrari",
-      "Points": "250"
+      "Points": "256"
     }
   ]
 }
