@@ -1,9 +1,9 @@
 {
-    "updated": "2026-12-06T11:00:28.129Z",
+    "updated": "2026-12-07T12:14:54.045Z",
     "nextHoliday": {
-        "date": "December 6.",
-        "name": "Mikulás",
+        "date": "December 24.",
+        "name": "Szenteste",
         "workday": "Munkaszüneti nap",
-        "daysLeft": 0
+        "daysLeft": 17
     }
 }
