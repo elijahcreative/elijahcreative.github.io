@@ -6271,8 +6271,8 @@ function renderF1(f1) {
       <div class="f1-event-status">${ev.statusLabel}</div>
       <div class="f1-event-dot"></div>
       <div class="f1-event-label">${e(ev.label)}</div>
-      <div class="f1-event-date">${e(ev.dateLabel)}</div>
-      <div class="f1-event-time">${e(ev.timeLabel)}</div>
+      <div class="f1-event-date">${ev.state === 'done' ? 'VÉGE' : e(ev.dateLabel)}</div>
+      <div class="f1-event-time">${ev.state === 'done' ? '' : e(ev.timeLabel)}</div>
     </div>`).join('');
   const upcoming = f1.upcoming.map(r => `<span>${e(r.city.toUpperCase())} ${e(r.dateLabel)}</span>`).join('');
   const navStatus = f1.liveEvent ? 'Élő' : f1.nextEvent ? f1.countdown : 'Vége';
@@ -6297,10 +6297,33 @@ function renderF1(f1) {
           <div class="f1-trackline">${progressHtml}</div>
           <div class="f1-events">${eventHtml}</div>
         </div>
-        <div class="f1-upcoming">${upcoming}</div>
+        <div class="f1-upcoming">${upcoming || (f1.events.some(ev => ev.kind === 'race' && ev.dateLabel) ? '<span>SZEZON VÉGE</span>' : '')}</div>
       </div>
     </div>`;
-  setupHoverTapPopup(el, el.querySelector('#f1Popup'), 'f1-open');
+  const popup = el.querySelector('#f1Popup');
+  setupHoverTapPopup(el, popup, 'f1-open');
+  const card = popup.querySelector('.f1-card');
+  const title = popup.querySelector('.f1-title');
+  const fitTitle = () => {
+    if (!title.isConnected) return;
+    title.style.fontSize = '';
+    title.classList.remove('f1-title-wrap');
+    const style = getComputedStyle(title);
+    const available = title.clientWidth;
+    const gap = parseFloat(style.columnGap) || 0;
+    const children = [...title.children];
+    const needed = children.reduce((sum, child) => sum + Math.max(child.scrollWidth, child.getBoundingClientRect().width), 0) + gap * Math.max(0, children.length - 1);
+    if (!available || !needed || needed <= available) return;
+    const size = parseFloat(style.fontSize);
+    const fitted = Math.max(12, size * available / needed * .97);
+    title.style.fontSize = `${fitted}px`;
+    if (fitted === 12 && needed * fitted / size > available) title.classList.add('f1-title-wrap');
+  };
+  const titleObserver = new ResizeObserver(fitTitle);
+  titleObserver.observe(card);
+  fitTitle();
+  document.fonts?.ready.then(fitTitle);
+  el._fluxPopupCleanup = () => { titleObserver.disconnect(); cleanup?.(); };
 }
 async function loadF1() {
   if (!S.showF1) { clearWidget('navF1'); return; }

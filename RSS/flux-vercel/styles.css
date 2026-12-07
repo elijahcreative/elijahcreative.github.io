@@ -1080,6 +1080,8 @@ to   { opacity: 1; transform: translateY(0); }
 .f1-upcoming span { min-width: max-content; overflow: visible; text-overflow: clip; white-space: nowrap; }
 .f1-title { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: .36em; margin: 11px 0 8px; text-align: center; font-style: italic; text-transform: uppercase; letter-spacing: .095em; font-size: clamp(1.16rem, 2.9vw, 1.48rem); line-height: .95; white-space: nowrap; overflow: visible; text-overflow: clip; }
 .f1-title-combined { display: flex; justify-content: center; align-items: center; gap: .28em; }
+.f1-title-wrap { flex-wrap: wrap; white-space: normal; line-height: 1.1; }
+.f1-title-wrap strong { overflow-wrap: anywhere; }
 .f1-title-combined .f1-title-flag { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; font-style: normal; letter-spacing: 0; line-height: 1; transform: translateX(-.06em); }
 .f1-title strong { font-weight: 900; letter-spacing: .02em; }
 .f1-title span { font-weight: 400; color: color-mix(in srgb, var(--text) 72%, transparent); }
