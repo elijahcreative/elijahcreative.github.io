@@ -6193,7 +6193,7 @@ function f1RaceSelectionEnd(race) {
   const starts = f1EventSpecs(race).map(ev => ev.start?.getTime()).filter(Boolean);
   return starts.length ? Math.max(...starts) + 3600000 : 0;
 }
-function buildF1Model(races, standingsRaw) {
+function buildF1Model(races, standingsData, podiumData) {
   const nowMs = Date.now();
   const futureIndex = races.findIndex(race => f1RaceSelectionEnd(race) > nowMs);
   const selectedIndex = futureIndex >= 0 ? futureIndex : Math.max(0, races.length - 1);
@@ -6235,15 +6235,29 @@ function buildF1Model(races, standingsRaw) {
   if (currentIndex >= 0) events[currentIndex].isCurrent = true;
   if (liveIndex >= 0) events[liveIndex].statusLabel = 'ÉLŐ';
   else if (nextIndex >= 0) events[nextIndex].statusLabel = f1StatusDaysTo(events[nextIndex].start, nowMs);
-  const standingsTop5 = standingsRaw
-    .filter(s => s.Name && s.Points)
+  const standings = (standingsData.Standings || [])
+    .filter(s => s.Name && s.Points != null);
+  const standingsTop5 = standings
     .slice(0, 5)
     .map(s => ({ name: s.Name, points: s.Points }));
+  const finaleDate = parseF1Date(race.Race);
+  let seasonReview = null;
+  if (futureIndex < 0 && finaleDate?.getTime() && standingsData.final === 'yes' && standings.length) {
+    const [podiumRace, ...podium] = podiumData?.Podiums || [];
+    seasonReview = {
+      year: finaleDate.getUTCFullYear(),
+      drivers: standings.filter(s => Number(s.Place) > 0).sort((a, b) => Number(a.Place) - Number(b.Place)),
+      podium: podiumRace?.City === race.City
+        ? podium.filter(s => s.Name && Number(s.Place) >= 1 && Number(s.Place) <= 3)
+          .sort((a, b) => Number(a.Place) - Number(b.Place)).map(s => s.Name)
+        : []
+    };
+  }
   const upcoming = races
     .slice(selectedIndex + 1, selectedIndex + 5)
     .map(r => ({ city: r.City || stripF1Country(r.Country), dateLabel: f1ShortDate(parseF1Date(r.Race)) }));
   return {
-    version: 11,
+    version: 12,
     city,
     countryRaw,
     countryEn,
@@ -6256,15 +6270,38 @@ function buildF1Model(races, standingsRaw) {
     nextEvent: nextIndex >= 0 ? events[nextIndex] : null,
     countdown: nextIndex >= 0 ? f1CountdownTo(events[nextIndex].start, nowMs) : '',
     standingsTop5,
+    seasonReview,
     upcoming,
     ts: Date.now()
   };
+}
+function renderF1SeasonReview(review, city) {
+  const driverRow = driver => `
+    <span class="f1-review-rank">${e(String(driver.Place).padStart(2, '0'))}</span>
+    <strong>${e(driver.Name)}</strong>
+    <span class="f1-review-team">${e(driver.Team)}</span>
+    <span class="f1-review-points">${e(String(driver.Points))}</span>`;
+  const [champion, ...drivers] = review.drivers;
+  const footer = [`Záró: ${city}`, review.podium.join(', ')].filter(Boolean).join(' · ');
+  return `
+    <div class="f1-review-caption">${review.year} · Záró tabella</div>
+    <div class="f1-review-champion">${driverRow(champion)}</div>
+    <table class="f1-review-table" aria-label="Záró tabella">
+      <tbody>${drivers.map(driver => `<tr>
+        <td class="f1-review-rank">${e(String(driver.Place).padStart(2, '0'))}</td>
+        <th scope="row">${e(driver.Name)}</th>
+        <td class="f1-review-team">${e(driver.Team)}</td>
+        <td class="f1-review-points">${e(String(driver.Points))}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+    <div class="f1-review-caption f1-review-footer">${e(footer)}</div>`;
 }
 function renderF1(f1) {
   const el = document.getElementById('navF1');
   if (!el) return;
   if (!S.showF1) { clearWidget('navF1'); return; }
   el.style.display = '';
+  const review = Number(f1.seasonReview?.drivers[0]?.Place) === 1 ? f1.seasonReview : null;
   const ticker = f1.standingsTop5.map(s => `<span>${e(s.name)} ${e(s.points)}</span>`).join('');
   const eventHtml = f1.events.map(ev => `
     <div class="f1-event ${ev.state} ${ev.kind}${ev.isCurrent ? ' current' : ''}">
@@ -6284,28 +6321,37 @@ function renderF1(f1) {
   const titleCountry = f1.countryHu || f1.countryEn;
   el.innerHTML = `
     <span class="f1-badge">
-      ${flag}
+      ${review ? '<span class="f1-badge-city">F1</span>' : `${flag}
       <span class="f1-badge-city f1-badge-place">${e(f1.city)}</span>
-      <span class="f1-badge-city f1-badge-event">${e(navEvent)}</span>
-      <span class="f1-badge-countdown">${e(navStatus)}</span>
+      <span class="f1-badge-city f1-badge-event">${e(navEvent)}</span>`}
+      <span class="f1-badge-countdown">${review ? 'Szezon vége' : e(navStatus)}</span>
     </span>
     <div class="f1-popup nav-widget-popup" id="f1Popup">
       <div class="f1-card">
-        <div class="f1-ticker">${ticker}</div>
+        ${review ? renderF1SeasonReview(review, f1.city) : `<div class="f1-ticker">${ticker}</div>
         <div class="f1-title f1-title-combined"><span>${e(f1.city)}</span>${titleFlag ? `<span class="f1-title-flag">${e(titleFlag)}</span>` : ''}<strong>${e(titleCountry)}</strong></div>
         <div class="f1-track">
           <div class="f1-trackline">${progressHtml}</div>
           <div class="f1-events">${eventHtml}</div>
         </div>
-        <div class="f1-upcoming">${upcoming || (f1.events.some(ev => ev.kind === 'race' && ev.dateLabel) ? '<span>SZEZON VÉGE</span>' : '')}</div>
+        <div class="f1-upcoming">${upcoming || (f1.events.some(ev => ev.kind === 'race' && ev.dateLabel) ? '<span>SZEZON VÉGE</span>' : '')}</div>`}
       </div>
     </div>`;
   const popup = el.querySelector('#f1Popup');
   setupHoverTapPopup(el, popup, 'f1-open');
   const card = popup.querySelector('.f1-card');
   const title = popup.querySelector('.f1-title');
+  const footer = popup.querySelector('.f1-review-footer');
   const fitTitle = () => {
-    if (!title.isConnected) return;
+    if (footer?.isConnected) {
+      card.style.removeProperty('--f1-review-caption-size');
+      const available = footer.clientWidth;
+      if (available && footer.scrollWidth > available) {
+        const size = parseFloat(getComputedStyle(footer).fontSize);
+        card.style.setProperty('--f1-review-caption-size', `${size * available / (footer.scrollWidth + 2)}px`);
+      }
+    }
+    if (!title?.isConnected) return;
     title.style.fontSize = '';
     title.classList.remove('f1-title-wrap');
     const style = getComputedStyle(title);
@@ -6329,14 +6375,19 @@ async function loadF1() {
   if (!S.showF1) { clearWidget('navF1'); return; }
   try {
     const cached = JSON.parse(localStorage.getItem('flux_f1') || 'null');
-    if (cached?.version === 11 && Date.now() - cached.ts < F1_TTL) renderF1(cached);
+    if (cached?.version === 12 && Date.now() - cached.ts < F1_TTL) renderF1(cached);
   } catch(e) {}
   try {
     const [racesJ, standingsJ] = await Promise.all([
       fetch(`${F1_DATA_BASE}/races-new.json`, { cache: 'no-store' }).then(r=>r.json()),
       fetch(`${F1_DATA_BASE}/standings.json`, { cache: 'no-store' }).then(r=>r.json())
     ]);
-    const f1 = buildF1Model(racesJ.Races || [], standingsJ.Standings || []);
+    const races = racesJ.Races || [];
+    const podium = standingsJ.final === 'yes' && !races.some(race => f1RaceSelectionEnd(race) > Date.now())
+      ? await fetch(`${F1_DATA_BASE}/podiums.json`, { cache: 'no-store', signal: AbortSignal.timeout(4000) })
+        .then(response => response.ok ? response.json() : null).catch(() => null)
+      : null;
+    const f1 = buildF1Model(races, standingsJ, podium);
     localStorage.setItem('flux_f1', JSON.stringify(f1));
     renderF1(f1);
   } catch(e) { console.warn('F1 load error', e); }

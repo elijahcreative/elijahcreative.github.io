@@ -136,13 +136,14 @@ def get_points_for_position(position):
     }
     return points_map.get(position, 0)
 
-def update_standings_json(standings_data, race_info):
+def update_standings_json(standings_data, race_info, is_final=False):
     """Update standings.json with latest championship standings"""
 
     country_full = race_info.get("Country", "")
     country_name = extract_country_name(country_full)
 
     standings_json = {
+        "final": "yes" if is_final else "no",
         "Standings": [
             {
                 "After": f"After {country_name}"
@@ -235,7 +236,15 @@ def main():
         sys.exit(1)
 
     print("\n📝 Updating standings.json...")
-    new_standings = update_standings_json(standings_data, race_info)
+    season_race_dates = [
+        date for race in races_data.get("Races", [])
+        if (date := parse_race_date(race.get("Race", ""))) and date.year == race_date.year
+    ]
+    is_final = (
+        race_date == max(season_race_dates, default=None)
+        and race_result_info.get("date") == race_date.date().isoformat()
+    )
+    new_standings = update_standings_json(standings_data, race_info, is_final)
     if save_json(STANDINGS_FILE, new_standings):
         print("✅ standings.json updated successfully")
 

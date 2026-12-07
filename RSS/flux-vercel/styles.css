@@ -1075,6 +1075,52 @@ to   { opacity: 1; transform: translateY(0); }
 .f1-card::before,
 .f1-card::after { content: none; }
 .f1-card > * { position: relative; z-index: 1; }
+.f1-review-caption {
+  color: color-mix(in srgb, var(--text) 66%, transparent);
+  font: 600 var(--f1-review-caption-size, .69rem)/1.25 var(--font-sans);
+  letter-spacing: .035em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.f1-review-footer { margin-top: 12px; white-space: nowrap; }
+.f1-review-champion {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px clamp(6px, 2vw, 13px);
+  margin: 11px 0;
+  font-size: clamp(1.15rem, 5vw, 1.65rem);
+  line-height: 1.05;
+}
+.f1-review-rank {
+  color: color-mix(in srgb, #007680, #20d6d2 10%);
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] .f1-review-rank { color: var(--f1-teal); }
+.f1-review-champion,
+.f1-review-table { font-style: italic; }
+.f1-review-champion strong,
+.f1-review-table th { font-weight: 850; text-transform: uppercase; }
+.f1-review-team,
+.f1-review-points { color: color-mix(in srgb, var(--text) 71%, transparent); }
+.f1-review-champion .f1-review-team { font-size: .65em; }
+.f1-review-points { font-variant-numeric: tabular-nums; text-align: right; }
+.f1-review-table {
+  width: 100%;
+  border-top: 1px solid var(--border);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: clamp(.74rem, 3.5vw, .95rem);
+  line-height: 1.2;
+  text-align: left;
+}
+.f1-review-table td,
+.f1-review-table th { padding: 3px 4px; }
+.f1-review-table tr:first-child > * { padding-top: 7px; }
+.f1-review-table td:first-child { width: 1%; }
+.f1-review-table td:last-child { padding-right: 1px; }
 .f1-ticker { display: flex; justify-content: center; gap: 6px; min-width: 0; color: color-mix(in srgb, var(--text) 50%, transparent); font-size: clamp(.64rem, 1.18vw, .75rem); font-style: italic; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: visible; text-overflow: clip; }
 .f1-ticker span,
 .f1-upcoming span { min-width: max-content; overflow: visible; text-overflow: clip; white-space: nowrap; }
