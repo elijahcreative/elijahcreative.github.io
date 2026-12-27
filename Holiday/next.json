@@ -1,9 +1,9 @@
 {
-    "updated": "2026-12-26T09:10:21.641Z",
+    "updated": "2026-12-27T09:33:09.695Z",
     "nextHoliday": {
-        "date": "December 26.",
-        "name": "Karácsony másnapja",
-        "workday": "Munkaszüneti nap",
-        "daysLeft": 0
+        "date": "December 31.",
+        "name": "Szilveszter",
+        "workday": "Munkanap",
+        "daysLeft": 4
     }
 }
