@@ -1,9 +1,9 @@
 {
-    "updated": "2026-12-30T10:00:06.434Z",
+    "updated": "2026-12-31T09:54:59.543Z",
     "nextHoliday": {
         "date": "December 31.",
         "name": "Szilveszter",
         "workday": "Munkanap",
-        "daysLeft": 1
+        "daysLeft": 0
     }
 }
