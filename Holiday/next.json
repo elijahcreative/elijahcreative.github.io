@@ -1,9 +1,9 @@
 {
-    "updated": "2027-01-01T10:22:25.551Z",
+    "updated": "2027-01-02T09:41:29.526Z",
     "nextHoliday": {
-        "date": "Január 1.",
-        "name": "Újév",
-        "workday": "Munkaszüneti nap",
-        "daysLeft": 0
+        "date": "Január 22.",
+        "name": "A magyar kultúra napja",
+        "workday": "Munkanap",
+        "daysLeft": 20
     }
 }
